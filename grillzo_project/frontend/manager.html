@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Grillzo - Manager</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f0; }
+
+  .topbar {
+    background: white; border-bottom: 1px solid #e5e5e0;
+    padding: 12px 24px; display: flex;
+    align-items: center; justify-content: space-between;
+  }
+  .logo { font-size: 16px; font-weight: 600; color: #111; }
+  .screen-name { font-size: 13px; color: #888; margin-left: 10px; }
+  .btn-logout {
+    font-size: 12px; padding: 5px 12px;
+    border: 1px solid #ddd; border-radius: 6px;
+    background: transparent; cursor: pointer; color: #666;
+  }
+  .btn-logout:hover { background: #f5f5f0; }
+
+  .content { max-width: 800px; margin: 24px auto; padding: 0 16px; }
+
+  .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+  .metric {
+    background: #f0f0ec; border-radius: 10px; padding: 14px 16px;
+  }
+  .metric-label { font-size: 11px; color: #888; margin-bottom: 4px; }
+  .metric-val { font-size: 24px; font-weight: 600; color: #111; }
+
+  .card {
+    background: white; border: 1px solid #e5e5e0;
+    border-radius: 12px; padding: 18px 20px; margin-bottom: 16px;
+  }
+  .section-label {
+    font-size: 11px; font-weight: 600; color: #aaa;
+    letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 14px;
+  }
+
+  .alert-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 12px; background: #fef2f2;
+    border: 1px solid #fecaca; border-radius: 8px; margin-bottom: 8px;
+  }
+  .alert-name { font-size: 14px; color: #991b1b; font-weight: 500; }
+  .alert-qty { font-size: 13px; color: #991b1b; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    text-align: left; font-size: 11px; color: #aaa;
+    font-weight: 600; padding-bottom: 8px;
+    border-bottom: 1px solid #f0f0ec;
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  td { padding: 10px 0; border-bottom: 1px solid #f0f0ec; color: #555; vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  td:first-child { color: #111; }
+
+  .badge { font-size: 11px; padding: 3px 8px; border-radius: 20px; }
+  .badge-ok { background: #ecfdf5; color: #065f46; }
+  .badge-low { background: #fef2f2; color: #991b1b; }
+  .badge-pending { background: #fef3e2; color: #b45309; }
+  .badge-paid { background: #ecfdf5; color: #065f46; }
+
+  .btn-edit {
+    font-size: 12px; padding: 4px 12px;
+    border: 1px solid #ddd; border-radius: 6px;
+    background: transparent; cursor: pointer; color: #666;
+  }
+  .btn-edit:hover { background: #f5f5f0; }
+
+  .report-row {
+    display: flex; align-items: center;
+    padding: 9px 0; border-bottom: 1px solid #f0f0ec;
+    font-size: 14px; gap: 12px;
+  }
+  .report-row:last-of-type { border-bottom: none; }
+  .report-id { font-weight: 600; min-width: 35px; }
+  .report-amt { flex: 1; color: #555; }
+  .report-method { font-size: 13px; color: #aaa; }
+  .total-revenue {
+    display: flex; justify-content: space-between;
+    font-weight: 600; font-size: 15px;
+    padding-top: 10px; margin-top: 4px;
+    border-top: 1px solid #f0f0ec;
+  }
+
+  /* Edit modal */
+  .modal-bg {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.3);
+    display: none; align-items: center; justify-content: center;
+    z-index: 100;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: white; border-radius: 12px;
+    padding: 24px; width: 300px;
+    border: 1px solid #e5e5e0;
+  }
+  .modal h3 { font-size: 15px; font-weight: 600; margin-bottom: 16px; }
+  .modal label { font-size: 13px; color: #555; display: block; margin-bottom: 6px; }
+  .modal input {
+    width: 100%; padding: 8px 12px;
+    border: 1px solid #ddd; border-radius: 8px;
+    font-size: 14px; margin-bottom: 14px; color: #111;
+  }
+  .modal-btns { display: flex; gap: 8px; }
+  .btn-save {
+    flex: 1; padding: 9px; background: #111; color: white;
+    border: none; border-radius: 8px; font-size: 14px;
+    font-weight: 500; cursor: pointer;
+  }
+  .btn-save:hover { background: #333; }
+  .btn-cancel {
+    flex: 1; padding: 9px;
+    border: 1px solid #ddd; border-radius: 8px;
+    background: transparent; font-size: 14px; cursor: pointer; color: #666;
+  }
+  .btn-cancel:hover { background: #f5f5f0; }
+  .empty { font-size: 13px; color: #bbb; padding: 8px 0; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div style="display:flex;align-items:center;">
+    <span class="logo">Grillzo</span>
+    <span class="screen-name">Manager Dashboard — Inventory System</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <span style="font-size:12px;color:#aaa;">manager</span>
+    <button class="btn-logout" onclick="location.href='login.html'">Logout</button>
+  </div>
+</div>
+
+<div class="content">
+
+  <div class="metrics">
+    <div class="metric">
+      <div class="metric-label">Total Revenue</div>
+      <div class="metric-val" id="m-revenue">$0</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Total Orders</div>
+      <div class="metric-val" id="m-orders">0</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Low Stock Items</div>
+      <div class="metric-val" id="m-lowstock">0</div>
+    </div>
+  </div>
+
+  <div class="card" id="alerts-card">
+    <div class="section-label">Low Stock Alerts</div>
+    <div id="alerts-list"><div class="empty">Loading...</div></div>
+  </div>
+
+  <div class="card">
+    <div class="section-label">Inventory Stock</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Ingredient</th>
+          <th>Quantity</th>
+          <th>Unit</th>
+          <th>Min Level</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="inv-tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="section-label">Sales Reports</div>
+    <div id="sales-report"></div>
+  </div>
+
+</div>
+
+<!-- Edit Modal -->
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <h3>Update Stock</h3>
+    <label>Ingredient</label>
+    <input type="text" id="modal-name" readonly style="background:#f5f5f0;" />
+    <label>New Quantity</label>
+    <input type="number" id="modal-qty" />
+    <div class="modal-btns">
+      <button class="btn-save" onclick="saveStock()">Save</button>
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let editingId = null;
+let allOrders = [];
+
+function loadAll() {
+  // Revenue
+  fetch('http://127.0.0.1:5000/revenue')
+    .then(r => r.json())
+    .then(d => {
+      document.getElementById('m-revenue').textContent = '$' + parseFloat(d.total || 0).toFixed(2);
+    });
+
+  // Low stock
+  fetch('http://127.0.0.1:5000/low-stock')
+    .then(r => r.json())
+    .then(data => {
+      document.getElementById('m-lowstock').textContent = data.length;
+      const el = document.getElementById('alerts-list');
+      if (!data.length) {
+        el.innerHTML = '<div class="empty">No low stock alerts</div>';
+        return;
+      }
+      el.innerHTML = data.map(i => `
+        <div class="alert-row">
+          <span class="alert-name">${i.name}</span>
+          <span class="alert-qty">${i.quantity} remaining (min: ${i.min_level})</span>
+        </div>
+      `).join('');
+    });
+
+  // Inventory
+  fetch('http://127.0.0.1:5000/inventory')
+    .then(r => r.json())
+    .then(data => {
+      const tbody = document.getElementById('inv-tbody');
+      tbody.innerHTML = data.map(i => {
+        const isLow = i.quantity <= i.min_level;
+        return `<tr>
+          <td>${i.name}</td>
+          <td>${i.quantity}</td>
+          <td>g</td>
+          <td>${i.min_level}</td>
+          <td><span class="badge ${isLow ? 'badge-low' : 'badge-ok'}">${isLow ? 'Low' : 'OK'}</span></td>
+          <td><button class="btn-edit" onclick="openModal(${i.ingredient_id}, '${i.name}', ${i.quantity})">Edit</button></td>
+        </tr>`;
+      }).join('');
+    });
+
+  // Orders
+  fetch('http://127.0.0.1:5000/orders')
+    .then(r => r.json())
+    .then(data => {
+      allOrders = data;
+      document.getElementById('m-orders').textContent = data.length;
+      const el = document.getElementById('sales-report');
+      if (!data.length) { el.innerHTML = '<div class="empty">No orders</div>'; return; }
+      let total = 0;
+      let rows = data.map(o => {
+        total += parseFloat(o.total_amount || 0);
+        const badgeClass = o.status === 'paid' ? 'badge-paid' : 'badge-pending';
+        return `<div class="report-row">
+          <span class="report-id">#${o.order_id}</span>
+          <span class="report-amt">$${parseFloat(o.total_amount).toFixed(2)}</span>
+          <span class="badge ${badgeClass}">${o.status}</span>
+          <span class="report-method">${o.payment_method || 'cash'}</span>
+        </div>`;
+      }).join('');
+      rows += `<div class="total-revenue"><span>Total Revenue</span><span>$${total.toFixed(2)}</span></div>`;
+      el.innerHTML = rows;
+    });
+}
+
+function openModal(id, name, qty) {
+  editingId = id;
+  document.getElementById('modal-name').value = name;
+  document.getElementById('modal-qty').value = qty;
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+  editingId = null;
+}
+
+function saveStock() {
+  const qty = parseInt(document.getElementById('modal-qty').value);
+  if (isNaN(qty) || qty < 0) { alert('ادخل كمية صحيحة'); return; }
+
+  fetch('http://127.0.0.1:5000/update-stock', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ingredient_id: editingId, quantity: qty })
+  })
+  .then(r => r.json())
+  .then(() => {
+    closeModal();
+    loadAll();
+  });
+}
+
+loadAll();
+setInterval(loadAll, 10000);
+</script>
+</body>
+</html>

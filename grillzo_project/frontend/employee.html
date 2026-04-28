@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Grillzo - Employee</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f0; }
+
+  .topbar {
+    background: white; border-bottom: 1px solid #e5e5e0;
+    padding: 12px 24px; display: flex;
+    align-items: center; justify-content: space-between;
+  }
+  .logo { font-size: 16px; font-weight: 600; color: #111; }
+  .screen-name { font-size: 13px; color: #888; margin-left: 10px; }
+  .role-tag { font-size: 12px; color: #aaa; }
+  .btn-logout {
+    font-size: 12px; padding: 5px 12px;
+    border: 1px solid #ddd; border-radius: 6px;
+    background: transparent; cursor: pointer; color: #666;
+  }
+  .btn-logout:hover { background: #f5f5f0; }
+
+  .content { max-width: 700px; margin: 24px auto; padding: 0 16px; }
+
+  .card {
+    background: white; border: 1px solid #e5e5e0;
+    border-radius: 12px; padding: 18px 20px; margin-bottom: 16px;
+  }
+  .section-label {
+    font-size: 11px; font-weight: 600; color: #aaa;
+    letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 14px;
+  }
+
+  .order-row {
+    display: flex; align-items: flex-start;
+    padding: 12px 0; border-bottom: 1px solid #f0f0ec; gap: 12px;
+  }
+  .order-row:last-child { border-bottom: none; }
+  .order-num { font-size: 14px; font-weight: 600; color: #111; min-width: 30px; }
+  .order-items { flex: 1; display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    font-size: 12px; padding: 3px 9px;
+    background: #f0f0ec; border: 1px solid #e5e5e0;
+    border-radius: 20px; color: #666;
+  }
+  .order-right { text-align: right; min-width: 100px; }
+  .order-total { font-size: 14px; font-weight: 600; color: #111; }
+  .badge {
+    font-size: 11px; padding: 3px 8px;
+    border-radius: 20px; display: inline-block; margin-top: 3px;
+  }
+  .badge-pending { background: #fef3e2; color: #b45309; }
+  .badge-paid { background: #ecfdf5; color: #065f46; }
+  .badge-cancelled { background: #fef2f2; color: #991b1b; }
+  .order-method { font-size: 12px; color: #aaa; margin-top: 2px; }
+  .empty { font-size: 13px; color: #bbb; padding: 8px 0; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div style="display:flex;align-items:center;">
+    <span class="logo">Grillzo</span>
+    <span class="screen-name">Employee Dashboard</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <span class="role-tag">employee</span>
+    <button class="btn-logout" onclick="location.href='login.html'">Logout</button>
+  </div>
+</div>
+
+<div class="content">
+  <div class="card">
+    <div class="section-label">Active Orders</div>
+    <div id="orders-list"><div class="empty">Loading...</div></div>
+  </div>
+</div>
+
+<script>
+function loadOrders() {
+  fetch('http://127.0.0.1:5000/orders')
+    .then(r => r.json())
+    .then(data => {
+      const el = document.getElementById('orders-list');
+      if (!data.length) {
+        el.innerHTML = '<div class="empty">No orders yet</div>';
+        return;
+      }
+      el.innerHTML = data.map(o => {
+        const chips = (o.items || '').split(', ').map(i => `<span class="chip">${i}</span>`).join('');
+        const badgeClass = o.status === 'paid' ? 'badge-paid' : o.status === 'cancelled' ? 'badge-cancelled' : 'badge-pending';
+        return `<div class="order-row">
+          <span class="order-num">#${o.order_id}</span>
+          <div class="order-items">${chips}</div>
+          <div class="order-right">
+            <div class="order-total">$${parseFloat(o.total_amount).toFixed(2)}</div>
+            <span class="badge ${badgeClass}">${o.status}</span>
+            <div class="order-method">${o.payment_method || 'cash'}</div>
+          </div>
+        </div>`;
+      }).join('');
+    });
+}
+
+loadOrders();
+setInterval(loadOrders, 5000);
+</script>
+</body>
+</html>
